@@ -1,4 +1,4 @@
-/* CC by Chiii · page behaviour. The scrollcraft engine drives cues, reveals,
+/* Cci.byLinhChi · page behaviour. The scrollcraft engine drives cues, reveals,
    the trứng pin, tilt; everything bespoke (tráp hero, box deck, stamp, slip)
    lives here. */
 (function () {
@@ -167,7 +167,7 @@
 
   function save() { try { localStorage.setItem(STORE, JSON.stringify(slip)); } catch (e) {} }
   function slipText() {
-    var lines = ['Chào CCBYCHIII, mình muốn đặt quà Tết:'];
+    var lines = ['Chào Cci.byLinhChi, mình muốn đặt quà Tết:'];
     slip.forEach(function (it) { lines.push('- ' + label(it) + ' x' + it.qty + ': ' + (it.price ? fmt(it.price * it.qty) : 'liên hệ')); });
     var sum = slip.reduce(function (s, it) { return s + (it.price ? it.price * it.qty : 0); }, 0);
     var contact = slip.some(function (it) { return !it.price; });
@@ -179,7 +179,7 @@
     list.innerHTML = '';
     slip.forEach(function (it, i) {
       var li = document.createElement('li');
-      li.innerHTML = '<span class="seal" aria-hidden="true">CC</span><span class="nm"></span>' +
+      li.innerHTML = '<span class="seal" aria-hidden="true">Cci</span><span class="nm"></span>' +
         '<span class="step"><button type="button" data-i="' + i + '" data-d="-1" aria-label="Bớt một">−</button><span></span><button type="button" data-i="' + i + '" data-d="1" aria-label="Thêm một">+</button></span>' +
         '<span class="ln"></span>';
       li.querySelector('.nm').innerHTML = '';
@@ -226,7 +226,7 @@
       if (inSlip) tg.forEach(function (f) {
         if ($('.stamp', f)) return;
         var s = document.createElement('span'); s.className = 'stamp'; s.dataset.id = id; s.setAttribute('aria-hidden', 'true');
-        s.innerHTML = '<b>CC</b><small>đã chọn</small>';
+        s.innerHTML = '<b>Cci</b><small>đã chọn</small>';
         f.appendChild(s);
         if (fresh === id && !reduce && (f.classList.contains('k0') || !f.classList.contains('card'))) {
           s.classList.add('is-new');
@@ -242,7 +242,7 @@
     var target = counts.filter(function (c) { return c && c.offsetParent; })[0];
     if (!target || reduce || !btn.animate) { bump(); return; }
     var a = btn.getBoundingClientRect(), b = target.getBoundingClientRect();
-    var f = document.createElement('span'); f.className = 'seal fly'; f.textContent = 'CC'; document.body.appendChild(f);
+    var f = document.createElement('span'); f.className = 'seal fly'; f.textContent = 'Cci'; document.body.appendChild(f);
     var x0 = a.left + a.width / 2 - 17, y0 = a.top + a.height / 2 - 17, x1 = b.left + b.width / 2 - 17, y1 = b.top + b.height / 2 - 17;
     var anim = f.animate([
       { transform: 'translate(' + x0 + 'px,' + y0 + 'px) scale(1.3) rotate(-10deg)', opacity: 1 },
