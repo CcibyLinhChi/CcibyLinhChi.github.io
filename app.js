@@ -25,7 +25,7 @@
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         links.forEach(function (a) {
-          var here = a.getAttribute('href') === '#' + e.target.id;
+          var here = a.getAttribute('href') === '#' + e.target.id || (a.dataset.covers || '').split(' ').indexOf(e.target.id) >= 0;
           a.classList.toggle('is-here', here);
           if (here) a.parentNode.scrollTo({ left: a.offsetLeft - a.parentNode.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' });
         });

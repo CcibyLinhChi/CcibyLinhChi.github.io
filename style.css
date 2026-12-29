@@ -554,3 +554,10 @@ a { color: inherit; }
 .pick .items { margin: 0.6rem 0 1.2rem; gap: 0.35rem; }
 .pick .items li { font-size: 0.9rem; line-height: 1.45; }
 .pick .buy { margin-top: auto; padding-top: 1rem; }
+
+/* narrow desktop: keep every menu label on one line */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .bar { gap: 0.9rem; }
+  .index { gap: 0.9rem; }
+  .index a { white-space: nowrap; font-size: 0.8rem; }
+}
