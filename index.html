@@ -452,8 +452,11 @@
 <canvas class="petals" id="petals" aria-hidden="true"></canvas>
 <div class="sc-grain" aria-hidden="true"></div>
 <dialog class="lb" id="lightbox" aria-label="Xem ảnh toàn màn hình">
-  <img id="lbImg" src="data:," alt="">
-  <button type="button" class="lb__x" id="lbClose" aria-label="Đóng ảnh"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <img id="lbImg" src="data:," alt="" draggable="false">
+  <p class="lb__count" id="lbCount" aria-live="polite"></p>
+  <button type="button" class="lb__nav lb__prev" id="lbPrev" aria-label="Ảnh trước"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="lb__nav lb__next" id="lbNext" aria-label="Ảnh sau"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="lb__x" id="lbClose" autofocus aria-label="Đóng ảnh"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 4l14 14M18 4L4 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 </dialog>
 
 <script src="scrollcraft.js"></script>

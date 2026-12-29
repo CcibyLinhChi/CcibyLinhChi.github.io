@@ -200,9 +200,38 @@
   /* ------------------------------------------------------ lightbox -- */
   var lb = $('#lightbox'), lbImg = $('#lbImg'), deck = $('#deck');
   if (lb.showModal) {
+    var group = [], at = 0, start = null, dragged = false;
+    var lbCount = $('#lbCount'), lbPrev = $('#lbPrev'), lbNext = $('#lbNext');
+    /* every photo of the set that was tapped, in the order the page shows them */
+    var groupOf = function (img) {
+      var card = img.closest('.pick'), sec = img.closest('section'), list;
+      if (card) list = $$('.pick__thumb', card).map(function (t) { return t.dataset.src; });
+      else if (img.closest('.card')) { var m = img.closest('.card').dataset.m; list = cards.filter(function (c) { return c.dataset.m === m; }).map(function (c) { return $('img', c).getAttribute('src'); }); }
+      else if (img.closest('.cbox')) list = $$('.cbox img', sec).map(function (i) { return i.getAttribute('src'); });
+      else list = $$('.opt[data-src]', sec).map(function (o) { return o.dataset.src; });
+      return list.indexOf(img.getAttribute('src')) < 0 ? [img.getAttribute('src')] : list;
+    };
+    var preload = function (i) { new Image().src = group[(i + group.length) % group.length]; };
+    var paint = function (dir) {
+      lbImg.classList.remove('is-next', 'is-prev');
+      lbImg.style.transform = '';
+      lbImg.src = group[at];
+      if (dir) { void lbImg.offsetWidth; lbImg.classList.add(dir > 0 ? 'is-next' : 'is-prev'); }
+      lbCount.textContent = (at + 1) + ' / ' + group.length;
+      preload(at + 1); preload(at - 1);
+    };
+    var step = function (dir) {
+      if (group.length < 2) return;
+      at = (at + dir + group.length) % group.length;
+      paint(dir);
+    };
     var openPhoto = function (img) {
-      lbImg.src = img.currentSrc || img.src;
+      group = groupOf(img);
+      at = group.indexOf(img.getAttribute('src'));
+      lb.classList.toggle('lb--one', group.length < 2);
       lbImg.alt = img.alt;
+      start = null; dragged = false;
+      paint(0);
       document.documentElement.classList.add('lb-open');
       lb.showModal();
     };
@@ -224,7 +253,38 @@
         if (host === deck) openPhoto(find());
       });
     });
-    lb.addEventListener('click', function (e) { if (e.target !== lbImg) lb.close(); });
+    lbPrev.addEventListener('click', function () { step(-1); });
+    lbNext.addEventListener('click', function () { step(1); });
+    $('#lbClose').addEventListener('click', function () { lb.close(); });
+    lb.addEventListener('click', function (e) { if (e.target === lb && !dragged) lb.close(); });
+    lb.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+    });
+    /* swipe with a finger or drag with the mouse; the photo follows along */
+    var zoomed = function () { return window.visualViewport && visualViewport.scale > 1.05; };
+    var release = function () { start = null; lbImg.style.transform = ''; lbImg.classList.remove('is-drag'); };
+    lb.addEventListener('pointerdown', function (e) {
+      if (!e.isPrimary) { release(); return; }
+      dragged = false;
+      if (e.button || e.target.closest('button') || zoomed()) return;
+      start = { x: e.clientX, y: e.clientY };
+    });
+    lb.addEventListener('pointermove', function (e) {
+      if (!start || !e.isPrimary) return;
+      var dx = e.clientX - start.x;
+      if (!dragged && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - start.y))) return;
+      if (!dragged) { dragged = true; lb.setPointerCapture(e.pointerId); lbImg.classList.remove('is-next', 'is-prev'); lbImg.classList.add('is-drag'); }
+      lbImg.style.transform = 'translateX(' + (group.length > 1 ? dx : dx / 4) + 'px)';
+    });
+    lb.addEventListener('pointerup', function (e) {
+      if (!start || !e.isPrimary) return;
+      var dx = e.clientX - start.x, far = dragged && Math.abs(dx) > 45;
+      release();
+      if (far) step(dx < 0 ? 1 : -1);
+    });
+    lb.addEventListener('pointercancel', release);
+    if (window.visualViewport) visualViewport.addEventListener('resize', function () { lb.classList.toggle('lb--zoomed', !!zoomed()); });
     lb.addEventListener('close', function () { document.documentElement.classList.remove('lb-open'); });
   }
 
