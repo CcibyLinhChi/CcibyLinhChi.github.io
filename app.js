@@ -24,7 +24,11 @@
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
-        links.forEach(function (a) { a.classList.toggle('is-here', a.getAttribute('href') === '#' + e.target.id); });
+        links.forEach(function (a) {
+          var here = a.getAttribute('href') === '#' + e.target.id;
+          a.classList.toggle('is-here', here);
+          if (here) a.parentNode.scrollTo({ left: a.offsetLeft - a.parentNode.offsetLeft - 40, behavior: reduce ? 'auto' : 'smooth' });
+        });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     ['nt16', 'trung', 'goute', 'theoyeucau', 'hop', 'tin', 'phieu'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
@@ -120,7 +124,10 @@
   var peak = $('#hop'), cards = $$('#deck .card'), ground = $('#peakGround'), giant = $('#peakGiant');
   var pkCode = $('#pkCode'), pkName = $('#pkName'), pkAdd = $('#pkAdd'), dots = $$('#pkDots i'), navs = $$('#pkNav button');
   var cur = -1;
-  cards.forEach(function (c) { var i = new Image(); i.src = $('img', c).src; });
+  cards.forEach(function (c) {
+    var im = $('img', c), i = new Image(); i.src = im.src;
+    c.style.setProperty('--r', (im.getAttribute('width') / im.getAttribute('height')).toFixed(4));
+  });
   function show(idx) {
     if (idx === cur) return;
     var mi = Math.floor(idx / 3), ai = idx % 3, m = MODELS[mi];
@@ -275,20 +282,32 @@
   function legacyCopy(t) {
     try { textEl.value = t; textEl.removeAttribute('readonly'); textEl.select(); var ok = document.execCommand('copy'); textEl.setAttribute('readonly', ''); return ok; } catch (e) { return false; }
   }
-  goBtn.addEventListener('click', function () {
-    if (!slip.length) return;
+  var toast = $('#toast'), toastT;
+  function say(msg) {
+    status.textContent = msg; toast.textContent = msg; toast.classList.add('is-on');
+    clearTimeout(toastT); toastT = setTimeout(function () { toast.classList.remove('is-on'); }, 6000);
+  }
+  function sendSlip() {
     var t = slipText();
     var win = window.open('about:blank', '_blank');
     copyText(t).then(function (ok) {
       if (ok) {
-        status.textContent = 'Đã chép phiếu. Dán vào khung chat Zalo rồi gửi.';
+        say('Đã chép phiếu. Dán vào khung chat Zalo rồi gửi.');
         if (win) win.location.href = ZALO; else location.href = ZALO;
       } else {
         if (win) win.close();
-        status.textContent = 'Trình duyệt chặn chép tự động. Chép nội dung bên dưới rồi mở Zalo.';
-        details.open = true; textEl.value = t; textEl.focus(); textEl.select();
+        say('Trình duyệt chặn chép tự động. Chép nội dung phiếu rồi mở Zalo.');
+        details.open = true; textEl.value = t; details.scrollIntoView({ block: 'center' }); textEl.focus(); textEl.select();
       }
     });
+  }
+  goBtn.addEventListener('click', function () { if (slip.length) sendSlip(); });
+  /* every other Zalo link takes the slip with it, once there is one */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href="' + ZALO + '"]');
+    if (!a || !slip.length) return;
+    e.preventDefault();
+    sendSlip();
   });
 
   /* ------------------------------------------------------- frame loop -- */
@@ -386,7 +405,8 @@
   function measure() { cps.forEach(function (c) { c._h = c.querySelector('.couplet__paper').offsetHeight; }); }
   function prog() {
     var r = fin.getBoundingClientRect(), h = fin.offsetHeight;
-    return { p: h > innerHeight ? clamp((innerHeight - r.top) / h, 0, 1) : 1, vis: r.bottom > 0 && r.top < innerHeight };
+    /* head start: the wish is already rising when the section fills the screen */
+    return { p: h > innerHeight ? clamp(0.24 + (innerHeight - r.top) / h, 0, 1) : 1, vis: r.bottom > 0 && r.top < innerHeight };
   }
   function set(el, k, v) { el.style.setProperty(k, typeof v === 'number' ? v.toFixed(3) : v); }
 
@@ -398,7 +418,7 @@
     lans.forEach(function (l, i) { set(l, '--d', smooth(0.16 + i * 0.04, 0.3 + i * 0.04, p)); });
     set(stick, '--y', smooth(0.2, 0.46, p));
     set(stick, '--k', smooth(0.3, 0.36, p));
-    words.forEach(function (w, i) { set(w, '--t', smooth(0.33 + i * 0.045, 0.43 + i * 0.045, p)); });
+    words.forEach(function (w, i) { var at = 0.33 + i * 0.3 / words.length; set(w, '--t', smooth(at, at + 0.1, p)); });
     limbs.forEach(function (l, i) { var w = GROW[i % 5]; var v = smooth(w[0], w[1], p); l.style.strokeDashoffset = (1 - v).toFixed(3); l.style.opacity = v > 0.002 ? 1 : 0; });
     blooms.forEach(function (list) {
       list.forEach(function (b, i) { var v = smooth(0.54 + i * 0.016, 0.62 + i * 0.016, p); b.style.transform = 'scale(' + v.toFixed(3) + ')'; });
