@@ -31,7 +31,7 @@
         });
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['nt16', 'trung', 'goute', 'theoyeucau', 'hop', 'tin', 'phieu'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+    ['chon', 'nt16', 'trung', 'goute', 'theoyeucau', 'hop', 'tin', 'phieu'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
   }
 
   /* ------------------------------------------------------- hero tráp -- */
@@ -113,6 +113,40 @@
       });
     });
     boxes.forEach(function (b, j) { b.addEventListener('click', function () { if (opts[j]) opts[j].click(); }); b.style.cursor = 'pointer'; });
+  });
+
+  /* ------------------------------------------------ picks by price -- */
+  $$('.pick').forEach(function (card) {
+    var img = $('.pick__media img', card), thumbs = $$('.pick__thumb', card), opts = $$('.opt', card);
+    var add = $('.add', card), note = $('.pick__note', card);
+    function photo(t) {
+      thumbs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === t)); });
+      img.src = t.dataset.src;
+    }
+    function colour(v) {
+      opts.forEach(function (o) {
+        var on = o.dataset.v === v;
+        o.setAttribute('aria-pressed', String(on));
+        if (on && note) note.textContent = o.dataset.note;
+      });
+      add.dataset.v = v;
+      refreshStamps();
+    }
+    thumbs.forEach(function (t) { t.addEventListener('click', function () { photo(t); if (t.dataset.v) colour(t.dataset.v); }); });
+    opts.forEach(function (o) {
+      o.addEventListener('click', function () {
+        photo(thumbs.filter(function (t) { return t.dataset.v === o.dataset.v; })[0]);
+        colour(o.dataset.v);
+      });
+    });
+  });
+  var filters = $$('.picks__filter .opt');
+  filters.forEach(function (b) {
+    b.addEventListener('click', function () {
+      filters.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      $$('.pick').forEach(function (c) { c.hidden = b.dataset.f !== 'all' && c.dataset.group !== b.dataset.f; });
+      dispatchEvent(new Event('resize'));
+    });
   });
 
   /* ------------------------------------------------- peak: box deck -- */
@@ -218,7 +252,7 @@
   /* stamps: a seal sits on every photo whose current choice is in the slip */
   function targetsFor(btn) {
     if (btn === pkAdd) { var mi = Math.floor(cur / 3); return cards.filter(function (c) { return +c.dataset.m === mi; }); }
-    var sec = btn.closest('section');
+    var sec = btn.closest('.pick, section');
     if (sec.id === 'theoyeucau') { var p = $('.cbox.is-picked', sec); return p ? [p] : []; }
     var f = $('.set__media', sec); return f ? [f] : [];
   }
@@ -228,7 +262,7 @@
       var inSlip = slip.some(function (it) { return idOf(it.name, it.v) === id; });
       var tg = targetsFor(btn);
       // clear stamps from this button's family that no longer match
-      var family = btn === pkAdd ? cards : (btn.closest('section') ? $$('.set__media', btn.closest('section')) : []);
+      var family = btn === pkAdd ? cards : (btn.closest('.pick, section') ? $$('.set__media', btn.closest('.pick, section')) : []);
       family.forEach(function (f) { var s = $('.stamp', f); if (s && (!inSlip || tg.indexOf(f) < 0 || s.dataset.id !== id)) s.remove(); });
       if (inSlip) tg.forEach(function (f) {
         if ($('.stamp', f)) return;
