@@ -195,7 +195,38 @@
       scrollTo({ top: P.top + P.span * ((i * 3 + 0.5) / 9), behavior: 'smooth' });
     });
   });
-  if (reduce) { $('#deck').addEventListener('click', function () { var mi = Math.floor(cur / 3); show(mi * 3 + ((cur % 3) + 1) % 3); }); }
+  if (reduce) { $('#pkDots').parentNode.addEventListener('click', function () { var mi = Math.floor(cur / 3); show(mi * 3 + ((cur % 3) + 1) % 3); }); }
+
+  /* ------------------------------------------------------ lightbox -- */
+  var lb = $('#lightbox'), lbImg = $('#lbImg'), deck = $('#deck');
+  if (lb.showModal) {
+    var openPhoto = function (img) {
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt;
+      document.documentElement.classList.add('lb-open');
+      lb.showModal();
+    };
+    var photoHosts = $$('.set__media').concat(deck);
+    photoHosts.forEach(function (host) {
+      var find = function () { return host === deck ? $('.card.k0 img', deck) : $('img', host); };
+      host.classList.add('zoomable');
+      host.tabIndex = 0;
+      host.setAttribute('role', 'button');
+      host.setAttribute('aria-label', host === deck ? 'Xem ảnh hộp toàn màn hình' : 'Xem ảnh toàn màn hình: ' + find().alt);
+      host.addEventListener('click', function (e) {
+        if (host === deck && !e.target.closest('.card.k0')) return;
+        openPhoto(find());
+      });
+      host.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        host.click();
+        if (host === deck) openPhoto(find());
+      });
+    });
+    lb.addEventListener('click', function (e) { if (e.target !== lbImg) lb.close(); });
+    lb.addEventListener('close', function () { document.documentElement.classList.remove('lb-open'); });
+  }
 
   /* ------------------------------------------------------- the slip -- */
   var slip = [];
